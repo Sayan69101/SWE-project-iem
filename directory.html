@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Telephone Directory & Billing System</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #f4f4f4;
+    }
+    header {
+      background-color: #333;
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+    nav ul {
+      list-style: none;
+      padding: 0;
+    }
+    nav ul li {
+      display: inline;
+      margin: 0 10px;
+    }
+    nav ul li a {
+      color: white;
+      text-decoration: none;
+    }
+    main {
+      padding: 20px;
+    }
+    h2, h3 {
+      color: #333;
+    }
+    form {
+      background-color: #fff;
+      padding: 15px;
+      border-radius: 5px;
+      margin-bottom: 20px;
+    }
+    input, button, select {
+      padding: 10px;
+      margin: 5px 0;
+      width: 100%;
+    }
+    button {
+      background-color: #28a745;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #218838;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+    table, th, td {
+      border: 1px solid #ddd;
+    }
+    th, td {
+      padding: 10px;
+      text-align: left;
+    }
+    th {
+      background-color: #f2f2f2;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+    ul li {
+      background-color: #fff;
+      margin: 5px 0;
+      padding: 10px;
+      border-radius: 5px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Telephone Directory & Billing System</h1>
+  <nav>
+    <ul>
+      <li><a href="#add">Add New Record</a></li>
+      <li><a href="#view">View Records</a></li>
+      <li><a href="#modify">Modify Record</a></li>
+      <li><a href="#delete">Delete Record</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main>
+  <!-- Add New Record Section -->
+  <section id="add">
+    <h2>Add New Customer Record</h2>
+    <form id="addCustomerForm">
+      <label for="name">Name:</label>
+      <input type="text" id="name" required>
+      <label for="phoneNumber">Phone Number:</label>
+      <input type="text" id="phoneNumber" required>
+      <label for="usage">Usage (in minutes):</label>
+      <input type="number" id="usage" required>
+      <button type="submit">Add Record</button>
+    </form>
+  </section>
+
+  <!-- View All Records Section -->
+  <section id="view">
+    <h2>View Customer Records</h2>
+    <table id="recordsTable">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Phone Number</th>
+          <th>Usage (min)</th>
+          <th>Total Bill ($)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- Customer records will be populated here -->
+      </tbody>
+    </table>
+  </section>
+
+  <!-- Modify Customer Record Section -->
+  <section id="modify">
+    <h2>Modify Customer Record</h2>
+    <form id="modifyCustomerForm">
+      <label for="modifyPhoneNumber">Phone Number:</label>
+      <input type="text" id="modifyPhoneNumber" required>
+      <label for="newUsage">New Usage (in minutes):</label>
+      <input type="number" id="newUsage" required>
+      <button type="submit">Modify Record</button>
+    </form>
+  </section>
+
+  <!-- Delete Customer Record Section -->
+  <section id="delete">
+    <h2>Delete Customer Record</h2>
+    <form id="deleteCustomerForm">
+      <label for="deletePhoneNumber">Phone Number:</label>
+      <input type="text" id="deletePhoneNumber" required>
+      <button type="submit">Delete Record</button>
+    </form>
+  </section>
+</main>
+
+<script>
+  // Simulated data storage (would be done in a backend in real-world)
+  let customers = [];
+
+  // Handle adding a customer
+  document.getElementById('addCustomerForm')?.addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const name = document.getElementById('name').value;
+    const phoneNumber = document.getElementById('phoneNumber').value;
+    const usage = parseFloat(document.getElementById('usage').value);
+    const totalBill = usage * 0.1;
+
+    // Save the new customer
+    customers.push({ name, phoneNumber, usage, totalBill });
+
+    alert('Customer record added successfully!');
+    document.getElementById('addCustomerForm').reset();
+    displayRecords();
+  });
+
+  // Display customer records in the table (view.html)
+  function displayRecords() {
+    const tableBody = document.querySelector('#recordsTable tbody');
+    tableBody.innerHTML = '';
+
+    customers.forEach(customer => {
+      const row = document.createElement('tr');
+      row.innerHTML = `
+        <td>${customer.name}</td>
+        <td>${customer.phoneNumber}</td>
+        <td>${customer.usage}</td>
+        <td>${customer.totalBill.toFixed(2)}</td>
+      `;
+      tableBody.appendChild(row);
+    });
+  }
+
+  // Handle modifying a customer record (modify.html)
+  document.getElementById('modifyCustomerForm')?.addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const phoneNumber = document.getElementById('modifyPhoneNumber').value;
+    const newUsage = parseFloat(document.getElementById('newUsage').value);
+    const customer = customers.find(c => c.phoneNumber === phoneNumber);
+
+    if (customer) {
+      customer.usage = newUsage;
+      customer.totalBill = newUsage * 0.1;
+
+      alert('Record modified successfully!');
+      document.getElementById('modifyCustomerForm').reset();
+      displayRecords();
+    } else {
+      alert('Customer not found!');
+    }
+  });
+
+  // Handle deleting a customer record (delete.html)
+  document.getElementById('deleteCustomerForm')?.addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const phoneNumber = document.getElementById('deletePhoneNumber').value;
+    const index = customers.findIndex(c => c.phoneNumber === phoneNumber);
+
+    if (index !== -1) {
+      customers.splice(index, 1);
+
+      alert('Record deleted successfully!');
+      document.getElementById('deleteCustomerForm').reset();
+      displayRecords();
+    } else {
+      alert('Customer not found!');
+    }
+  });
+</script>
+
+</body>
+</html>
